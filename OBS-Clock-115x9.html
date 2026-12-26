@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>OBS Clock 5×7</title>
+<style>
+html,body{margin:0!important;background:transparent!important;overflow:hidden}
+canvas{display:block;image-rendering:pixelated}
+</style>
+<canvas width="115" height="9"></canvas>
+<script>
+const glyph={
+ 0:[14,17,17,17,17,17,14],1:[4,12,4,4,4,4,14],
+ 2:[14,17,1,2,4,8,31],3:[30,1,1,14,1,1,30],
+ 4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],
+ 6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],
+ 8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],
+ '/':[1,1,2,4,8,16,16],':':[0,4,4,0,4,4,0],' ':[]
+};
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const pad=n=>String(n).padStart(2,'0');
+function draw(d){
+ const stamp=String(d.getFullYear()).padStart(4,'0')+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':');
+ canvas.setAttribute('aria-label',stamp);
+ ctx.clearRect(0,0,115,9);
+ for(const s of [3,1]){
+  ctx.fillStyle=s===3?'black':'white';
+  const offset=s===3?0:1;
+  [...stamp].forEach((c,i)=>glyph[c].forEach((bits,y)=>{
+   for(let x=0;x<5;x++) if(bits&(16>>x)) ctx.fillRect(6*i+x+offset,y+offset,s,s);
+  }));
+ }
+}
+function tick(){
+ const now=new Date();
+ draw(now);
+ setTimeout(tick,1000-now.getMilliseconds());
+}
+tick();
+</script>
