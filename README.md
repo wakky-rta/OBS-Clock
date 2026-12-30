@@ -1,33 +1,53 @@
 # OBS-Clock
 
-PCのローカル日時を `YYYY/MM/DD HH:mm:ss` の24時間表記で表示します。背景は透明で、5×7ドットの白い文字に黒い縁が付きます。
+[English](#english) · [変更履歴](CHANGELOG.md)
 
-## OBS Studio での設定
+## 概要
 
-1. [OBS-Clock-115x9.html](OBS-Clock-115x9.html) をPCに保存します。
-2. シーンに「ブラウザ」ソースを追加し、「ローカルファイル」を有効にして保存先のHTMLを選びます。
-3. 幅を **115**、高さを **9** にします。拡大縮小せず、ソースを表示したい位置に移動します。
-4. 秒が更新されることを確認します。
+OBS Studio の画面に、PC のローカル日時を `YYYY/MM/DD HH:mm:ss` の24時間表記で重ねる時計です。表示例は `2026/12/31 23:59:59`。透明な背景に、黒い縁を付けた白い文字を描きます。必要なファイルは HTML 1点だけで、外部フォントやネット接続は不要です。
 
-外部フォントやネット接続は不要です。
+## 開発の意図・背景
 
-[変更履歴](CHANGELOG.md)
+配信や録画を見返したときに、プレイ中の時刻を秒単位で確認できるようにしました。ゲーム画面を隠す範囲を小さくするため、時計全体を **115×9 px** に収めています。OBS では時計だけを画面の隅などに移動できます。
+
+## 使い方・クイックスタート
+
+1. [OBS-Clock-115x9.html](OBS-Clock-115x9.html) を開き、GitHub の **Download raw file** で HTML 本体を保存します。
+2. OBS のシーンに「ブラウザ」ソースを追加し、「ローカルファイル」を有効にして保存した HTML を選びます。
+3. **幅を 115、高さを 9** に設定します。等倍のまま好きな位置に移動し、秒が進むことを確認します。
+
+文字がぼやける場合は、ソースを等倍に戻し、位置を整数ピクセルに合わせてください。日時が合わない場合は、PC の時計とタイムゾーンを確認します。設定項目については [OBS のブラウザソース設定](https://obsproject.com/kb/Browser-Source)を参照してください。
+
+## 内部処理の詳細
+
+- **時刻の更新** — `tick()` が毎回 `new Date()` で現在時刻を読み、次の秒の境界までの時間を `1000 - now.getMilliseconds()` で求めます。描画が遅れても次回は PC の時刻を読み直します。
+- **文字の配置** — `draw()` が年月日と時分秒をゼロ埋めし、空白と区切りを含む19文字を組み立てます。1文字は最大 5×7 ドット、横の送りは 6 px です。文字間の空きと両端の縁を含めると、幅は `19 × 5 + 18 + 2 = 115`、高さは `7 + 2 = 9` になります。
+- **縁取り** — Canvas を透明に戻し、文字の各ドットに黒い 3×3 px の正方形を描きます。全体の縁を描き終えてから、各正方形の中央に白い 1×1 px の点を重ねます。
 
 ---
 
 # English
 
-## OBS-Clock
+[Changelog](CHANGELOG.md#english)
 
-Displays the computer’s local date and time in 24-hour `YYYY/MM/DD HH:mm:ss` format. White 5×7 pixel glyphs have black outlines on a transparent background.
+## Overview
 
-### OBS Studio setup
+OBS-Clock overlays the PC's local date and time in OBS Studio. It uses the 24-hour format `YYYY/MM/DD HH:mm:ss`, for example `2026/12/31 23:59:59`. White text with a black outline appears on a transparent background. The single HTML file works offline without external fonts.
 
-1. Save [OBS-Clock-115x9.html](OBS-Clock-115x9.html) on your computer.
-2. Add a Browser source to the scene, enable Local file and select the saved HTML.
-3. Set width to **115** and height to **9**. Move the source into position without scaling it.
-4. Check that the seconds advance.
+## Motivation and background
 
-No external fonts or internet connection are required.
+The clock makes it easy to check the exact second a play happened when reviewing a stream or recording. The whole clock fits in **115×9 px** to keep the game visible. You can move it independently to any corner of the scene.
 
-[Changelog](CHANGELOG.md)
+## Quick start and usage
+
+1. Open [OBS-Clock-115x9.html](OBS-Clock-115x9.html) and use **Download raw file** on GitHub to save the HTML itself.
+2. Add a **Browser** source to the OBS scene, enable **Local file** and select the saved HTML.
+3. Set **Width to 115** and **Height to 9**. Move the source into position at its original size and check that the seconds advance.
+
+If the text looks blurry, restore the original scale and position the source on whole pixels. If the date or time is wrong, check the PC clock and time zone. See [OBS Browser Source settings](https://obsproject.com/kb/Browser-Source).
+
+## Implementation details
+
+- **Timing** — On every call, `tick()` reads `new Date()` and schedules the next update at the next second boundary using `1000 - now.getMilliseconds()`. If rendering runs late, the next call reads the PC clock again.
+- **Layout** — `draw()` zero-pads the date and time fields and builds a 19-character string including separators and a space. Each glyph occupies up to 5×7 dots with a 6 px advance. Including gaps and the outline, the width is `19 × 5 + 18 + 2 = 115` and the height is `7 + 2 = 9`.
+- **Outline** — The script clears the canvas to transparent, draws a black 3×3 px square for each lit dot, then draws a white 1×1 px pixel at the center of each square in a second pass.
